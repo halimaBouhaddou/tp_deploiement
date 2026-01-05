@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class ProductController extends Controller
+{
+    public function index()
+    {
+        $products = Product::all();
+        return view('products.index', ['products' => $products]);
+    }
+
+    public function create()
+    {
+        return view('products.create');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'unit_price' => 'required|numeric|min:0',
+        ]);
+
+        Product::create($request->only('name', 'unit_price'));
+        return redirect()->route('products.index')->with('success', 'Produit créé avec succès.');
+    }
+
+    public function edit(Product $product)
+    {
+        return view('products.edit', ['product' => $product]);
+    }
+
+    public function update(Request $request, Product $product)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'unit_price' => 'required|numeric|min:0',
+        ]);
+
+        $product->update($request->only('name', 'unit_price'));
+        return redirect()->route('products.index')->with('success', 'Produit mis à jour.');
+    }
+
+    public function destroy(Product $product)
+    {
+        $product->delete();
+        return redirect()->route('products.index')->with('success', 'Produit supprimé.');
+    }
+}
